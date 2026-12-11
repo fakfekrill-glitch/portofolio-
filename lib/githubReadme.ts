@@ -280,7 +280,7 @@ export function generateReadmeScreenshotSvg(data: {
     blocks.push({ type: 'h2', text: 'Overview & Target Specifications' });
     blocks.push({
       type: 'p',
-      text: `Repository resmi ${safeOwner}/${safeRepo} untuk pengembangan sistem Android dan low-level engineering device POCO X3 Pro.`
+      text: `Repository ${safeOwner}/${safeRepo} for POCO X3 Pro Android kernel engineering and low-level system builds.`
     });
     blocks.push({
       type: 'code',
@@ -504,7 +504,7 @@ export function generateReadmeScreenshotSvg(data: {
   <!-- Document Icon + Filename -->
   <path d="M 72 90 L 80 90 L 84 94 L 84 104 L 72 104 Z" fill="none" stroke="#7ee787" stroke-width="1.5"/>
   <text x="92" y="99" fill="#f0f6fc" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="bold">README.md</text>
-  <text x="180" y="99" fill="#8b949e" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">• ${totalLines} baris • Markdown</text>
+  <text x="180" y="99" fill="#8b949e" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">· ${totalLines} lines · Markdown</text>
 
   <!-- Preview Tab Indicator (Right of Subheader) -->
   <rect x="1010" y="84" width="75" height="24" rx="5" fill="#21262d" stroke="#10b981" stroke-width="1"/>
@@ -526,8 +526,8 @@ export function generateReadmeScreenshotSvg(data: {
 
   <!-- Footer Watermark Bar -->
   <line x1="45" y1="655" x2="1155" y2="655" stroke="#1e293b" stroke-width="1"/>
-  <text x="65" y="673" fill="#10b981" font-family="monospace" font-size="10.5" font-weight="bold">⚡ AUTHENTIC GITHUB README EMBEDDED</text>
-  <text x="1135" y="673" text-anchor="end" fill="#64748b" font-family="monospace" font-size="10">POCO X3 PRO // 0xFAKFEKRILL REPO ENGINE</text>
+  <text x="65" y="673" fill="#10b981" font-family="monospace" font-size="10.5" font-weight="bold">AUTHENTIC GITHUB README EMBEDDED</text>
+  <text x="1135" y="673" text-anchor="end" fill="#64748b" font-family="monospace" font-size="10">POCO X3 PRO // PeterMandi REPO ENGINE</text>
 </svg>`;
 
   return svgToBase64DataUrl(svg);

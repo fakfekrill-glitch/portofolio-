@@ -7,6 +7,11 @@ import { initialPortfolioData } from './initialData';
 const STORAGE_KEY = 'dalu_portfolio_data_v2';
 const EVENT_NAME = 'dalu_portfolio_update';
 
+const LEGACY_BIO_ID =
+  'Developer spesialis Android Custom Kernel khusus device POCO X3 Pro (vayu/bhima, Snapdragon 860). Berpengalaman dalam kompilasi downstream kernel, integrasi ReSukiSU + SuSFS (Kernel-level Root Hiding & Mount Namespace Isolation), implementasi subsistem eBPF, tuning CPU governor & memory management (zRAM/LMKD), AnyKernel3 packaging, serta debugging kernel panics via ramoops/pstore.';
+
+const LEGACY_TITLE_ID = 'Android Kernel Developer • POCO X3 Pro';
+
 export function getStoredPortfolioData(): PortfolioData {
   if (typeof window === 'undefined') {
     return initialPortfolioData;
@@ -18,16 +23,31 @@ export function getStoredPortfolioData(): PortfolioData {
       return initialPortfolioData;
     }
     const parsed = JSON.parse(raw);
+
+    const parsedProfile = parsed.profile || {};
+    const migratedBio =
+      !parsedProfile.bio || parsedProfile.bio.trim() === LEGACY_BIO_ID
+        ? initialPortfolioData.profile.bio
+        : parsedProfile.bio;
+    const migratedTitle =
+      !parsedProfile.title || parsedProfile.title.trim() === LEGACY_TITLE_ID
+        ? initialPortfolioData.profile.title
+        : parsedProfile.title;
+
     return {
       ...initialPortfolioData,
       ...parsed,
       profile: {
         ...initialPortfolioData.profile,
-        ...(parsed.profile || {})
+        ...parsedProfile,
+        bio: migratedBio,
+        title: migratedTitle,
       },
+      // Preserve user-edited certificates and projects strictly intact
       certificates: Array.isArray(parsed.certificates) ? parsed.certificates : initialPortfolioData.certificates,
       projects: Array.isArray(parsed.projects) ? parsed.projects : initialPortfolioData.projects,
-      arsenal: Array.isArray(parsed.arsenal) ? parsed.arsenal : initialPortfolioData.arsenal,
+      // Arsenal has no admin editor, so serve the canonical English stack list
+      arsenal: initialPortfolioData.arsenal,
     };
   } catch (err) {
     console.error('Failed to parse portfolio data from storage:', err);
@@ -175,7 +195,7 @@ export function usePortfolioData() {
     )}`;
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', jsonString);
-    downloadAnchor.setAttribute('download', `dalu-portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`);
+    downloadAnchor.setAttribute('download', `petermandi-portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();

@@ -6,13 +6,13 @@ export async function GET(request: Request) {
   const targetUrl = searchParams.get('url');
 
   if (!targetUrl) {
-    return NextResponse.json({ success: false, error: 'Parameter url wajib diisi' }, { status: 400 });
+    return NextResponse.json({ success: false, error: 'Missing required url query parameter.' }, { status: 400 });
   }
 
   const parsed = parseGitHubUrl(targetUrl);
   if (!parsed) {
     return NextResponse.json(
-      { success: false, error: 'URL GitHub tidak valid. Contoh: https://github.com/fakfekrill-glitch/portofolio-' },
+      { success: false, error: 'Invalid GitHub URL. Example: https://github.com/fakfekrill-glitch/portofolio-' },
       { status: 400 }
     );
   }
@@ -34,14 +34,13 @@ export async function GET(request: Request) {
       readme: ''
     };
 
-    // 1. Fetch Repository Metadata from GitHub API
     try {
       const apiRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
         headers: {
-          'User-Agent': 'fakfekrill-portfolio-bot/1.0',
+          'User-Agent': 'petermandi-portfolio-bot/1.0',
           Accept: 'application/vnd.github.v3+json'
         },
-        next: { revalidate: 1800 } // cache for 30 minutes
+        next: { revalidate: 1800 }
       });
 
       if (apiRes.ok) {
@@ -57,10 +56,9 @@ export async function GET(request: Request) {
         };
       }
     } catch {
-      // API call failed or rate-limited; proceed with raw content fallback
+      // Proceed with raw fallback
     }
 
-    // 2. Fetch README Content (Try raw usercontent first to bypass API rate limits)
     let readmeText = '';
     const branchesToTry = Array.from(
       new Set([repoData.defaultBranch || 'main', 'main', 'master', 'HEAD', 'dev', 'develop'])
@@ -74,7 +72,7 @@ export async function GET(request: Request) {
           const rawRes = await fetch(
             `https://raw.githubusercontent.com/${owner}/${repo}/${b}/${f}`,
             {
-              headers: { 'User-Agent': 'fakfekrill-portfolio-bot/1.0' },
+              headers: { 'User-Agent': 'petermandi-portfolio-bot/1.0' },
               next: { revalidate: 1800 }
             }
           );
@@ -88,12 +86,11 @@ export async function GET(request: Request) {
       }
     }
 
-    // If raw markdown not found, try GitHub API readme endpoint
     if (!readmeText) {
       try {
         const apiReadmeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/readme`, {
           headers: {
-            'User-Agent': 'fakfekrill-portfolio-bot/1.0',
+            'User-Agent': 'petermandi-portfolio-bot/1.0',
             Accept: 'application/vnd.github.v3.raw'
           }
         });
@@ -105,7 +102,6 @@ export async function GET(request: Request) {
       }
     }
 
-    // If repo description was empty/null, extract a clean summary sentence from the README!
     if (!repoData.description && readmeText) {
       const { summary } = extractReadmeSummary(readmeText);
       if (summary) {
@@ -115,12 +111,11 @@ export async function GET(request: Request) {
 
     repoData.readme = readmeText;
 
-    // 3. Generate High-Res Authentic Base64 SVG Screenshot of the REAL README
     const screenshotSvg = generateReadmeScreenshotSvg({
       owner,
       repo,
-      title: repoData.description ? `${repo} • ${repoData.description.slice(0, 36)}` : repo,
-      description: repoData.description || 'Repository GitHub POCO X3 Pro',
+      title: repoData.description ? `${repo} · ${repoData.description.slice(0, 36)}` : repo,
+      description: repoData.description || 'POCO X3 Pro GitHub Repository',
       language: repoData.language || 'TypeScript',
       stars: repoData.stars || 0,
       branch: repoData.defaultBranch || 'main',
@@ -136,12 +131,11 @@ export async function GET(request: Request) {
       }
     });
   } catch {
-    // Generate safe fallback snapshot
     const fallbackSvg = generateReadmeScreenshotSvg({
       owner,
       repo,
       title: repo,
-      description: 'Repository GitHub Module POCO X3 Pro',
+      description: 'POCO X3 Pro Kernel GitHub Repository',
       language: 'Code',
       tags: ['sm8150', 'vayu', 'kernel']
     });
@@ -153,7 +147,7 @@ export async function GET(request: Request) {
         repo,
         fullName: `${owner}/${repo}`,
         htmlUrl: `https://github.com/${owner}/${repo}`,
-        description: 'Repository GitHub Module POCO X3 Pro',
+        description: 'POCO X3 Pro Kernel GitHub Repository',
         stars: 0,
         forks: 0,
         language: 'Code',

@@ -85,7 +85,6 @@ export function resolveAssetUrl(src: string, repo?: string, branch: string = 'ma
   if (!src) return '';
   const trimmed = src.trim();
 
-  // Already an absolute URL or data URI
   if (
     trimmed.startsWith('http://') ||
     trimmed.startsWith('https://') ||
@@ -108,10 +107,11 @@ export default function MarkdownViewer({
 }: MarkdownViewerProps) {
   const [copiedSnippetIdx, setCopiedSnippetIdx] = useState<number | null>(null);
 
-  // Extract repo identifier (owner/repo)
   const resolvedRepo =
     propRepo ||
-    (repoUrl ? parseGitHubUrl(repoUrl)?.owner + '/' + parseGitHubUrl(repoUrl)?.repo : null) ||
+    (repoUrl && parseGitHubUrl(repoUrl)
+      ? `${parseGitHubUrl(repoUrl)!.owner}/${parseGitHubUrl(repoUrl)!.repo}`
+      : null) ||
     'fakfekrill-glitch/xiaomi_sm8150_kernel_e404_modified';
 
   const handleCopySnippet = (code: string, idx: number) => {
@@ -124,89 +124,81 @@ export default function MarkdownViewer({
 
   if (!content || !content.trim()) {
     return (
-      <div className="py-12 text-center text-slate-500 font-mono text-xs">
-        <p>README kosong atau belum disediakan di repositori ini.</p>
+      <div className="py-10 text-center text-slate-400 font-mono text-xs">
+        <p>README is empty or not provided in this repository.</p>
         {repoUrl && (
           <a
             href={repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-emerald-400 hover:underline mt-2"
+            className="inline-flex items-center gap-1.5 text-emerald-400 hover:underline mt-2"
           >
-            <span>Kunjungi Repositori di GitHub</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Open repository on GitHub</span>
+            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
         )}
       </div>
     );
   }
 
-  // Parse markdown content into structured blocks
   const blocks = parseMarkdownToBlocks(content);
 
   return (
     <div className="markdown-body space-y-4 font-sans text-slate-200 text-sm leading-relaxed max-w-none">
       {blocks.map((block, idx) => {
-        // 1. H1 Title
         if (block.type === 'h1') {
           return (
-            <div key={idx} className="pt-4 pb-2 border-b border-slate-800">
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2">
-                <span className="w-2 h-6 sm:h-7 bg-emerald-500 rounded-sm shrink-0" />
-                <span>{renderFormattedInline(block.text, resolvedRepo, branch)}</span>
-              </h1>
-            </div>
-          );
-        }
-
-        // 2. H2 Subheading
-        if (block.type === 'h2') {
-          return (
-            <div key={idx} className="pt-5 pb-1 border-b border-slate-800/80">
-              <h2 className="text-lg sm:text-xl font-bold text-emerald-400 tracking-tight flex items-center gap-2">
-                <Hash className="w-4 h-4 text-emerald-500 shrink-0" />
+            <div key={idx} className="pt-3 pb-2 border-b border-slate-800">
+              <h2 className="text-lg sm:text-xl md:text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
+                <span className="w-1.5 h-5 sm:h-6 bg-emerald-400 rounded-sm shrink-0" aria-hidden="true" />
                 <span>{renderFormattedInline(block.text, resolvedRepo, branch)}</span>
               </h2>
             </div>
           );
         }
 
-        // 3. H3 Heading
-        if (block.type === 'h3') {
+        if (block.type === 'h2') {
           return (
-            <h3 key={idx} className="text-base sm:text-lg font-bold text-slate-100 pt-3">
-              {renderFormattedInline(block.text, resolvedRepo, branch)}
-            </h3>
+            <div key={idx} className="pt-4 pb-1 border-b border-slate-800/80">
+              <h3 className="text-base sm:text-lg font-bold text-emerald-400 tracking-tight flex items-center gap-2">
+                <Hash className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                <span>{renderFormattedInline(block.text, resolvedRepo, branch)}</span>
+              </h3>
+            </div>
           );
         }
 
-        // 4. H4 Heading
-        if (block.type === 'h4') {
+        if (block.type === 'h3') {
           return (
-            <h4 key={idx} className="text-sm sm:text-base font-semibold text-slate-200 pt-2 font-mono">
+            <h4 key={idx} className="text-sm sm:text-base font-bold text-slate-100 pt-2">
               {renderFormattedInline(block.text, resolvedRepo, branch)}
             </h4>
           );
         }
 
-        // 5. Horizontal Rule
-        if (block.type === 'hr') {
-          return <hr key={idx} className="border-slate-800 my-6" />;
+        if (block.type === 'h4') {
+          return (
+            <h5 key={idx} className="text-xs sm:text-sm font-semibold text-slate-200 pt-1.5 font-mono">
+              {renderFormattedInline(block.text, resolvedRepo, branch)}
+            </h5>
+          );
         }
 
-        // 6. Blockquote
+        if (block.type === 'hr') {
+          return <hr key={idx} className="border-slate-800 my-5" />;
+        }
+
         if (block.type === 'quote') {
           return (
             <blockquote
               key={idx}
-              className="border-l-4 border-emerald-500 bg-slate-900/80 rounded-r-lg px-4 py-3 text-slate-300 italic text-xs sm:text-sm my-3 font-sans"
+              className="border-l-4 border-emerald-500 bg-slate-900 rounded-r-lg px-4 py-3 text-slate-200 italic text-xs sm:text-sm my-3 font-sans"
             >
               {renderFormattedInline(block.text, resolvedRepo, branch)}
             </blockquote>
           );
         }
 
-        // 7. HTML Container (e.g. <div align="center"> <img ... /> </div>)
         if (block.type === 'html-container') {
           const alignClass =
             block.align === 'center'
@@ -216,7 +208,10 @@ export default function MarkdownViewer({
               : 'items-start text-left justify-start';
 
           return (
-            <div key={idx} className={`my-6 flex flex-col ${alignClass} space-y-3 p-2 bg-slate-950/40 rounded-2xl border border-slate-800/60`}>
+            <div
+              key={idx}
+              className={`my-5 flex flex-col ${alignClass} space-y-3 p-3 bg-slate-900/70 rounded-xl border border-slate-700/80`}
+            >
               {block.images.map((img, imgIdx) => {
                 const resolvedSrc = resolveAssetUrl(img.src, resolvedRepo, branch);
                 const widthStyle = img.width ? `${img.width}px` : undefined;
@@ -226,8 +221,8 @@ export default function MarkdownViewer({
                     key={imgIdx}
                     src={resolvedSrc}
                     alt={img.alt || 'Documentation Proof'}
-                    style={{ maxWidth: '100%', width: widthStyle }}
-                    className="rounded-xl shadow-2xl border border-slate-800/80 object-contain transition-transform hover:scale-[1.01]"
+                    style={{ maxWidth: '100%', width: widthStyle, height: 'auto' }}
+                    className="rounded-lg shadow-lg border border-slate-700 object-contain"
                     loading="lazy"
                   />
                 );
@@ -239,7 +234,7 @@ export default function MarkdownViewer({
                       href={img.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block transition-transform hover:scale-105 active:scale-95"
+                      className="inline-block transition-transform hover:scale-[1.02]"
                     >
                       {imgElement}
                     </a>
@@ -250,7 +245,7 @@ export default function MarkdownViewer({
               })}
 
               {block.caption && (
-                <p className="text-xs text-slate-400 italic max-w-lg font-sans">
+                <p className="text-xs text-slate-300 italic max-w-lg font-sans">
                   {renderFormattedInline(block.caption, resolvedRepo, branch)}
                 </p>
               )}
@@ -258,16 +253,16 @@ export default function MarkdownViewer({
           );
         }
 
-        // 8. Markdown Table
         if (block.type === 'table') {
           return (
-            <div key={idx} className="my-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80 shadow-md">
+            <div key={idx} className="my-4 overflow-x-auto rounded-xl border border-slate-700 bg-slate-950 shadow-sm">
               <table className="min-w-full text-xs font-sans divide-y divide-slate-800">
-                <thead className="bg-slate-900/90 text-slate-200 font-mono">
+                <thead className="bg-slate-900 text-slate-100 font-mono">
                   <tr>
                     {block.headers.map((h, hIdx) => (
                       <th
                         key={hIdx}
+                        scope="col"
                         className="px-3.5 py-2.5 text-left font-bold border-r border-slate-800 last:border-r-0 whitespace-nowrap"
                       >
                         {renderFormattedInline(h, resolvedRepo, branch)}
@@ -275,13 +270,13 @@ export default function MarkdownViewer({
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                <tbody className="divide-y divide-slate-800 text-slate-300">
                   {block.rows.map((row, rIdx) => (
-                    <tr key={rIdx} className="hover:bg-slate-900/40 transition-colors">
+                    <tr key={rIdx} className="hover:bg-slate-900/60 transition-colors">
                       {row.map((cell, cIdx) => (
                         <td
                           key={cIdx}
-                          className="px-3.5 py-2.5 border-r border-slate-800/60 last:border-r-0 align-top"
+                          className="px-3.5 py-2.5 border-r border-slate-800 last:border-r-0 align-top"
                         >
                           {renderFormattedInline(cell, resolvedRepo, branch)}
                         </td>
@@ -294,18 +289,17 @@ export default function MarkdownViewer({
           );
         }
 
-        // 9. List Items
         if (block.type === 'list') {
           return (
             <ul key={idx} className="space-y-1.5 my-2 pl-1 sm:pl-2">
               {block.items.map((item, itemIdx) => (
                 <li key={itemIdx} className="flex items-start gap-2 text-xs sm:text-sm text-slate-300">
                   {block.ordered ? (
-                    <span className="font-mono text-emerald-400 font-bold shrink-0 text-xs mt-0.5">
+                    <span className="font-mono text-emerald-400 font-bold shrink-0 text-xs mt-0.5 tabular-nums">
                       {itemIdx + 1}.
                     </span>
                   ) : (
-                    <ChevronRight className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                    <ChevronRight className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
                   )}
                   <span className="flex-1">{renderFormattedInline(item, resolvedRepo, branch)}</span>
                 </li>
@@ -314,43 +308,41 @@ export default function MarkdownViewer({
           );
         }
 
-        // 10. Code Block
         if (block.type === 'code') {
           const codeLines = block.code.split('\n');
           return (
             <div
               key={idx}
-              className="my-3 rounded-xl border border-slate-800 bg-slate-950 overflow-hidden shadow-lg font-mono text-xs"
+              className="my-3 rounded-xl border border-slate-700 bg-slate-950 overflow-hidden shadow-md font-mono text-xs"
             >
-              {/* Header Bar */}
-              <div className="flex items-center justify-between px-3.5 py-2 bg-slate-900 border-b border-slate-800 text-slate-400 text-[11px]">
+              <div className="flex items-center justify-between px-3.5 py-2 bg-slate-900 border-b border-slate-800 text-slate-300 text-[11px]">
                 <div className="flex items-center gap-2">
-                  <Terminal className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="font-bold text-slate-300 uppercase tracking-wider">
+                  <Terminal className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                  <span className="font-bold text-slate-200 uppercase tracking-wider">
                     {block.lang || 'BASH / CODE'}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleCopySnippet(block.code, idx)}
-                  className="flex items-center gap-1 px-2 py-0.5 rounded hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                  title="Salin kode"
+                  className="flex items-center gap-1 px-2 py-1 rounded hover:bg-slate-800 text-slate-200 hover:text-white transition-colors"
+                  aria-label="Copy code snippet"
+                  title="Copy code"
                 >
                   {copiedSnippetIdx === idx ? (
                     <>
-                      <Check className="w-3 h-3 text-emerald-400" />
-                      <span className="text-emerald-400 font-bold text-[10px]">Tersalin</span>
+                      <Check className="w-3 h-3 text-emerald-400" aria-hidden="true" />
+                      <span className="text-emerald-400 font-bold text-[11px]">Copied</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3 h-3" />
-                      <span className="text-[10px]">Salin</span>
+                      <Copy className="w-3 h-3" aria-hidden="true" />
+                      <span className="text-[11px]">Copy</span>
                     </>
                   )}
                 </button>
               </div>
 
-              {/* Code lines */}
               <div className="p-3.5 overflow-x-auto leading-relaxed text-slate-200">
                 <pre className="font-mono text-[12px]">
                   {codeLines.map((line, lIdx) => {
@@ -366,13 +358,13 @@ export default function MarkdownViewer({
                       trimmed.startsWith('./compile') ||
                       trimmed.startsWith('export');
 
-                    let lineClass = 'text-slate-300';
-                    if (isComment) lineClass = 'text-slate-500 italic';
-                    else if (isCmd) lineClass = 'text-emerald-400 font-bold';
+                    let lineClass = 'text-slate-200';
+                    if (isComment) lineClass = 'text-slate-400 italic';
+                    else if (isCmd) lineClass = 'text-emerald-400 font-semibold';
 
                     return (
                       <div key={lIdx} className="table-row">
-                        <span className="table-cell pr-4 select-none text-slate-600 text-right text-[11px]">
+                        <span className="table-cell pr-4 select-none text-slate-400 text-right text-[11px] tabular-nums">
                           {lIdx + 1}
                         </span>
                         <span className={`table-cell ${lineClass}`}>{line || ' '}</span>
@@ -385,7 +377,6 @@ export default function MarkdownViewer({
           );
         }
 
-        // 11. Standalone Image / Badge
         if (block.type === 'image') {
           const resolvedSrc = resolveAssetUrl(block.src, resolvedRepo, branch);
           const imgElem = (
@@ -419,7 +410,6 @@ export default function MarkdownViewer({
           );
         }
 
-        // 12. General Paragraph
         return (
           <p key={idx} className="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
             {renderFormattedInline(block.text, resolvedRepo, branch)}
@@ -430,9 +420,6 @@ export default function MarkdownViewer({
   );
 }
 
-/**
- * Parses raw markdown text into structured visual blocks
- */
 function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
   const lines = markdown.split('\n');
   const blocks: ParsedBlock[] = [];
@@ -458,7 +445,6 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
     const rawLine = lines[i];
     const trimmed = rawLine.trim();
 
-    // 1. Code Block Fence (```)
     if (trimmed.startsWith('```')) {
       flushList();
       if (inCode) {
@@ -483,7 +469,6 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
       continue;
     }
 
-    // 2. HTML Containers (e.g. <div align="center"> ... </div> or <center> ... </center>)
     if (trimmed.startsWith('<div') || trimmed.startsWith('<center>')) {
       flushList();
       const htmlLines: string[] = [rawLine];
@@ -499,13 +484,12 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
         j++;
       }
 
-      i = j; // skip consumed lines
+      i = j;
       const fullHtml = htmlLines.join('\n');
 
       const alignMatch = fullHtml.match(/align=[\"'](center|left|right)[\"']/i);
       const align = (alignMatch ? alignMatch[1].toLowerCase() : fullHtml.includes('<center>') ? 'center' : 'left') as 'center' | 'left' | 'right';
 
-      // Extract all images inside the HTML block
       const images: { src: string; alt?: string; width?: string; href?: string }[] = [];
       const imgRegex = /<img\s+([^>]+?)\/?>/gi;
       let match: RegExpExecArray | null;
@@ -517,7 +501,6 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
         const width = attrs.match(/width=[\"']?(\d+)[\"']?/i)?.[1];
 
         if (src) {
-          // Check if wrapped in anchor tag
           const imgIdx = match.index;
           const beforeImg = fullHtml.slice(0, imgIdx);
           const lastA = beforeImg.lastIndexOf('<a ');
@@ -533,7 +516,6 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
         }
       }
 
-      // Extract caption/text
       const caption = fullHtml
         .replace(/<div[^>]*>|<\/div>|<center>|<\/center>/gi, '')
         .replace(/<img[^>]*\/?>/gi, '')
@@ -552,7 +534,6 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
       continue;
     }
 
-    // 3. Markdown Tables (| Col 1 | Col 2 |)
     if (trimmed.startsWith('|') && trimmed.endsWith('|') && i + 1 < lines.length) {
       const nextTrimmed = lines[i + 1].trim();
       if (nextTrimmed.startsWith('|') && nextTrimmed.includes('---')) {
@@ -560,13 +541,13 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
         const headers = trimmed.slice(1, -1).split('|').map((c) => c.trim());
         const rows: string[][] = [];
 
-        i += 2; // skip header and separator
+        i += 2;
         while (i < lines.length && lines[i].trim().startsWith('|') && lines[i].trim().endsWith('|')) {
           const cells = lines[i].trim().slice(1, -1).split('|').map((c) => c.trim());
           rows.push(cells);
           i++;
         }
-        i--; // back one line because outer loop increments
+        i--;
 
         blocks.push({
           type: 'table',
@@ -577,20 +558,17 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
       }
     }
 
-    // Empty line resets active list
     if (!trimmed) {
       flushList();
       continue;
     }
 
-    // 4. Horizontal Rule (---, ***, ___)
     if (/^(\*{3,}|-{3,}|_{3,})$/.test(trimmed)) {
       flushList();
       blocks.push({ type: 'hr' });
       continue;
     }
 
-    // 5. Headings (#, ##, ###, ####)
     if (trimmed.startsWith('# ')) {
       flushList();
       blocks.push({ type: 'h1', text: trimmed.replace(/^#\s+/, '') });
@@ -612,14 +590,12 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
       continue;
     }
 
-    // 6. Blockquotes (> ...)
     if (trimmed.startsWith('> ')) {
       flushList();
       blocks.push({ type: 'quote', text: trimmed.replace(/^>\s+/, '') });
       continue;
     }
 
-    // 7. Unordered List Items (- , * , + )
     const bulletMatch = trimmed.match(/^[-*+]\s+(.*)$/);
     if (bulletMatch) {
       if (!currentList || currentList.ordered) {
@@ -630,7 +606,6 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
       continue;
     }
 
-    // 8. Ordered List Items (1. , 2. )
     const orderedMatch = trimmed.match(/^\d+\.\s+(.*)$/);
     if (orderedMatch) {
       if (!currentList || !currentList.ordered) {
@@ -641,7 +616,6 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
       continue;
     }
 
-    // 9. Linked Markdown Image: [![alt](src)](href)
     const linkedImgMatch = trimmed.match(/^\[!\[([^\]]*)\]\(([^)]+)\)\]\(([^)]+)\)$/);
     if (linkedImgMatch) {
       flushList();
@@ -654,7 +628,6 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
       continue;
     }
 
-    // 10. Standalone Markdown Image / Badge row: ![alt](url)
     const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (imageMatch) {
       flushList();
@@ -666,7 +639,6 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
       continue;
     }
 
-    // 11. Standalone raw <img> tag: <img src="..." alt="..." />
     const rawImgMatch = trimmed.match(/^<img\s+([^>]+?)\/?>$/i);
     if (rawImgMatch) {
       flushList();
@@ -685,7 +657,6 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
       }
     }
 
-    // 12. Regular Paragraph text
     flushList();
     blocks.push({ type: 'p', text: trimmed });
   }
@@ -703,20 +674,15 @@ function parseMarkdownToBlocks(markdown: string): ParsedBlock[] {
   return blocks;
 }
 
-/**
- * Formats inline elements: `code`, **bold**, *italic*, [links](url), [![img](src)](href), and raw HTML tags
- */
 function renderFormattedInline(text: string, repo?: string, branch: string = 'main'): React.ReactNode {
   if (!text) return null;
 
-  // Split tokens for linked images, markdown images, inline code, links, bold, italic, and HTML tags
   const tokenRegex = /(\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)|!\[[^\]]*\]\([^)]+\)|`[^`]+`|\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*|<img[^>]*\/?>|<a\s+[^>]+>|<\/a>|<br\s*\/?>|<[^>]+>)/gi;
   const parts = text.split(tokenRegex);
 
   return parts.map((part, i) => {
     if (!part) return null;
 
-    // 1. Linked Markdown Image: [![alt](src)](href)
     const linkedImgMatch = part.match(/^\[!\[([^\]]*)\]\(([^)]+)\)\]\(([^)]+)\)$/);
     if (linkedImgMatch) {
       const alt = linkedImgMatch[1];
@@ -736,7 +702,6 @@ function renderFormattedInline(text: string, repo?: string, branch: string = 'ma
       );
     }
 
-    // 2. Markdown Image: ![alt](src)
     const imgMatch = part.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (imgMatch) {
       const alt = imgMatch[1];
@@ -752,7 +717,6 @@ function renderFormattedInline(text: string, repo?: string, branch: string = 'ma
       );
     }
 
-    // 3. Raw HTML Image Tag: <img src="..." alt="..." width="..." />
     if (part.toLowerCase().startsWith('<img')) {
       const srcMatch = part.match(/src=[\"']([^"']+)[\"']/i);
       const altMatch = part.match(/alt=[\"']([^"']+)[\"']/i);
@@ -768,7 +732,7 @@ function renderFormattedInline(text: string, repo?: string, branch: string = 'ma
             key={i}
             src={resolvedSrc}
             alt={alt}
-            style={{ maxWidth: '100%', width: widthStyle }}
+            style={{ maxWidth: '100%', width: widthStyle, height: 'auto' }}
             className="rounded-lg shadow-md inline-block my-1 align-middle"
             loading="lazy"
           />
@@ -777,35 +741,30 @@ function renderFormattedInline(text: string, repo?: string, branch: string = 'ma
       return null;
     }
 
-    // 4. Raw HTML Break: <br> or <br/>
     if (/^<br\s*\/?>$/i.test(part)) {
       return <br key={i} />;
     }
 
-    // 5. Raw HTML Closing Tags (strip)
     if (/^<\/(div|p|span|center|a|i|b|strong|em)>$/i.test(part)) {
       return null;
     }
 
-    // 6. Raw HTML Opening Tags (strip or style)
     if (/^<(div|p|center)[^>]*>$/i.test(part)) {
       return null;
     }
 
-    // 7. Inline Code: `code`
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
       const codeVal = part.slice(1, -1);
       return (
         <code
           key={i}
-          className="px-1.5 py-0.5 mx-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[12px] border border-slate-700/60 font-semibold"
+          className="px-1.5 py-0.5 mx-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[12px] border border-slate-700 font-semibold"
         >
           {codeVal}
         </code>
       );
     }
 
-    // 8. Markdown Link: [text](url)
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (linkMatch) {
       const linkText = linkMatch[1];
@@ -819,12 +778,11 @@ function renderFormattedInline(text: string, repo?: string, branch: string = 'ma
           className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 font-medium inline-flex items-center gap-0.5 mx-0.5"
         >
           <span>{linkText}</span>
-          <ExternalLink className="w-3 h-3 shrink-0" />
+          <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
         </a>
       );
     }
 
-    // 9. Bold: **text**
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
         <strong key={i} className="font-bold text-white">
@@ -833,7 +791,6 @@ function renderFormattedInline(text: string, repo?: string, branch: string = 'ma
       );
     }
 
-    // 10. Italic: *text*
     if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
       return (
         <em key={i} className="italic text-slate-200">

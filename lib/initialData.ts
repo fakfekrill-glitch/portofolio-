@@ -5,11 +5,11 @@ export const initialPortfolioData: PortfolioData = {
     fullName: "Dalu Raziq Hidayatullah",
     firstName: "DALU",
     lastName: "RAZIQ",
-    title: "Android Kernel Developer • POCO X3 Pro",
+    title: "Android Kernel Developer · POCO X3 Pro",
     device: "POCO X3 Pro (vayu / bhima)",
     soc: "Qualcomm Snapdragon 860 (SM8150)",
     kernelVersion: "Linux 4.14.x Modified Downstream",
-    bio: "Developer spesialis Android Custom Kernel khusus device POCO X3 Pro (vayu/bhima, Snapdragon 860). Berpengalaman dalam kompilasi downstream kernel, integrasi ReSukiSU + SuSFS (Kernel-level Root Hiding & Mount Namespace Isolation), implementasi subsistem eBPF, tuning CPU governor & memory management (zRAM/LMKD), AnyKernel3 packaging, serta debugging kernel panics via ramoops/pstore.",
+    bio: "Android custom kernel developer focused on the POCO X3 Pro (vayu/bhima, Snapdragon 860). My work covers downstream kernel compilation, ReSukiSU and SuSFS namespace isolation, eBPF networking hooks, CPU governor and zRAM tuning, AnyKernel3 packaging, and crash analysis through ramoops/pstore.",
     email: "daluraziq1@gmail.com",
     photoPath: "/images/profile.jpg",
     location: "Surabaya, Indonesia",
@@ -24,37 +24,37 @@ export const initialPortfolioData: PortfolioData = {
   certificates: [
     {
       id: "cert-1",
-      title: "Sertifikasi Kompetensi Sistem & Teknologi",
-      issuer: "Lembaga Standarisasi Kompetensi Nasional",
+      title: "Systems & Technology Competency Certificate",
+      issuer: "National Competency Standardization Board",
       date: "2024",
       image: "/certificates/certificate.png",
-      description: "Pengujian kompetensi komputasi, pemeliharaan sistem perangkat keras, dan rekayasa perangkat lunak."
+      description: "Verified assessment covering computing fundamentals, hardware systems maintenance, and software engineering practice."
     },
     {
       id: "cert-2",
-      title: "Pelatihan Keamanan Jaringan & Sistem Komputer",
-      issuer: "Akademi Teknologi & Riset Siber",
+      title: "Network & Operating System Security Training",
+      issuer: "Cyber Research & Technology Academy",
       date: "2023",
       image: "/certificates/certificate1.png",
-      description: "Pelatihan keamanan sistem operasi, identifikasi kerentanan firmware, dan teknik isolasi hak akses level root."
+      description: "Completed coursework on operating system hardening, firmware vulnerability review, and kernel-level privilege isolation."
     },
     {
       id: "cert-3",
-      title: "Sertifikasi Rekayasa Perangkat Lunak & Logika Algoritma",
-      issuer: "Komite Pendidikan Teknologi Terapan",
+      title: "Software Engineering & Algorithm Logic Certificate",
+      issuer: "Applied Technology Education Committee",
       date: "2023",
       image: "/certificates/certificate2.png",
-      description: "Sertifikasi pemahaman algoritma pemrograman, manajemen memori, dan efisiensi eksekusi sistem komputasi."
+      description: "Certification focused on algorithm design, memory management, and runtime execution efficiency."
     }
   ],
   projects: [
     {
       id: "proj-1",
-      title: "RE404 Kernel (POCO X3 Pro - vayu/bhima)",
+      title: "RE404 Kernel (POCO X3 Pro · vayu/bhima)",
       category: "Android Kernel",
-      version: "Linux 4.14.320+ (SM8150)",
+      version: "Linux 4.14.356 (SM8150)",
       date: "2026",
-      description: "Custom kernel berperforma tinggi untuk POCO X3 Pro. Dilengkapi integrasi ReSukiSU native, implementasi SuSFS (Stealth Namespace File System Isolation) untuk melewati deteksi root level aplikasi perbankan, dan eBPF subsystem aktif.",
+      description: "Modified downstream kernel build for the POCO X3 Pro with native ReSukiSU/BakaSU hooks, SuSFS v1.5.5 stealth mount isolation for banking-app compatibility, and active eBPF subsystem support.",
       image: "/projects/Screenshot_2026-07-15_15-57-23.png",
       tags: ["POCO X3 Pro", "KernelSU", "SuSFS", "eBPF", "SM8150"],
       proofUrl: "https://github.com/fakfekrill-glitch/xiaomi_sm8150_kernel_e404_modified",
@@ -62,46 +62,46 @@ export const initialPortfolioData: PortfolioData = {
     },
     {
       id: "proj-2",
-      title: "Cross-Compilation Pipeline dengan Clang & LLVM",
+      title: "Clang & LLVM Cross-Compilation Pipeline",
       category: "Toolchain & LLVM",
-      version: "Clang 18.x / LLD / Polly",
+      version: "Neutron Clang / ThinLTO",
       date: "2026",
-      description: "Setup pipeline kompilasi mandiri menggunakan AOSP / Proton Clang toolchain dengan optimasi ThinLTO (Link-Time Optimization) untuk mereduksi latensi instruksi CPU dan meningkatkan kestabilan runtime.",
+      description: "Automated ARM64 cross-compilation pipeline built with Neutron/AOSP Clang, LLD linker, and ThinLTO flags to reduce instruction overhead and catch stack-size warnings.",
       image: "/projects/Screenshot_2022-11-04_11_41_37.png",
-      tags: ["Clang", "LLVM", "ThinLTO", "Cross-Compile"],
+      tags: ["Clang", "LLVM", "ThinLTO", "ARM64"],
       proofUrl: "https://github.com/fakfekrill-glitch"
     },
     {
       id: "proj-3",
-      title: "RAMoops & Console Crash Debugging",
+      title: "RAMoops & Console Crash Forensics",
       category: "Hardware & Debugging",
       version: "pstore / ramoops-0",
       date: "2026",
-      description: "Analisis log kernel panic secara forensik menggunakan console-ramoops dan pstore backend untuk mengidentifikasi memory leak, page allocation failure, dan driver crash pada SoC Qualcomm Snapdragon 860.",
+      description: "Root-cause debugging of non-GKI 4.14 kernel panics and userspace pointer dereference faults via console-ramoops and pstore logs on Snapdragon 860.",
       image: "/projects/Screenshot_2022-11-10_11_00_12.png",
       tags: ["RAMoops", "Kernel Panic", "Pstore", "SM8150"],
       proofUrl: "https://github.com/fakfekrill-glitch"
     },
     {
       id: "proj-4",
-      title: "AnyKernel3 Automated Boot Image Packaging",
+      title: "AnyKernel3 Automated Boot Packaging",
       category: "Deployment",
       version: "AnyKernel3 v3.0",
       date: "2026",
-      description: "Script flashing otomatis untuk memodifikasi boot image secara dinamis di TWRP dan OrangeFox recovery, memastikan zImage-dtb dan dtbo kompatibel tanpa merusak vendor ramdisk bawaan.",
+      description: "Flashable boot-patching script for TWRP and OrangeFox recovery that swaps zImage-dtb and DTBO blobs while keeping vendor ramdisk configurations intact.",
       image: "/projects/Screenshot_2022-11-01_08_57_50.png",
-      tags: ["AnyKernel3", "TWRP", "BootImg", "Flashable"],
+      tags: ["AnyKernel3", "TWRP", "OrangeFox", "DTBO"],
       proofUrl: "https://github.com/fakfekrill-glitch"
     },
     {
       id: "proj-5",
-      title: "Governor Tuning & Thermal Dissipation Profiling",
+      title: "Thermal Profiling, Fast Charging & zRAM Tuning",
       category: "Android Kernel",
-      version: "Qualcomm EAS / Schedutil",
+      version: "EAS / Schedutil / 6000mA",
       date: "2026",
-      description: "Penyetelan kurva Energy Aware Scheduling (EAS), schedutil governor rates, dan konfigurasi zRAM swap LZ4 guna mengoptimalkan framerate game berat tanpa memicu thermal throttling ekstrem pada POCO X3 Pro.",
+      description: "Tuned Energy Aware Scheduling curves, vote-override charging limits, and LZ4 zRAM compression parameters to maintain consistent sustained performance on POCO X3 Pro.",
       image: "/projects/48e7412c-cdb2-405e-9a78-b18bab37eb1a.png",
-      tags: ["EAS", "Schedutil", "Thermal Tuning", "zRAM"],
+      tags: ["EAS", "Schedutil", "Charging", "zRAM"],
       proofUrl: "https://github.com/fakfekrill-glitch"
     }
   ],
@@ -109,26 +109,26 @@ export const initialPortfolioData: PortfolioData = {
     {
       category: "Kernel Architecture & C",
       iconName: "Cpu",
-      description: "Fondasi bahasa C tingkat rendah dan arsitektur kernel Linux untuk ekosistem Android downstream.",
+      description: "Low-level C systems programming and Linux 4.14 kernel maintenance for Android downstream trees.",
       skills: ["C (Kernel Space)", "Linux Kernel 4.14.x", "Device Tree (DTS/DTBO)", "Kconfig & Makefile", "eBPF Subsystem"]
     },
     {
       category: "Root System & Stealth Isolation",
       iconName: "ShieldAlert",
-      description: "Teknologi hook tingkat kernel dan teknik isolasi namespace untuk bypass verifikasi integritas.",
-      skills: ["KernelSU Native", "ReSukiSU Implementation", "SuSFS Stealth Mounts", "Namespace Isolation", "SELinux Policies"]
+      description: "Kernel-level root hooks and mount namespace hiding to pass runtime integrity verification.",
+      skills: ["KernelSU Native", "ReSukiSU / BakaSU", "SuSFS Mount Hiding", "Namespace Isolation", "SELinux Policies"]
     },
     {
       category: "Toolchains & Cross-Compilation",
       iconName: "Terminal",
-      description: "Pengelolaan kompiler modern dan flag optimasi binary untuk arsitektur ARM64.",
-      skills: ["AOSP / Proton-Clang", "LLVM & LLD Linker", "ThinLTO (Link Time Opt)", "Polly Vectorizer", "GCC Toolchains"]
+      description: "Compiler pipeline management and optimization flags tuned for ARM64 Kryo-485 hardware.",
+      skills: ["Neutron / AOSP Clang", "LLVM & LLD Linker", "ThinLTO Linking", "Polly Vectorizer", "GCC Binutils"]
     },
     {
-      category: "Packaging & Device Recovery",
+      category: "Packaging & Crash Forensics",
       iconName: "Wrench",
-      description: "Proses patching boot partition dan distribusi paket flashable untuk end user.",
-      skills: ["AnyKernel3 Automation", "TWRP & OrangeFox", "Fastboot & EDL Mode", "Console RAMoops", "Qualcomm SM8150 Spec"]
+      description: "Boot image flashing workflows and hardware diagnostics for Xiaomi vayu/bhima recovery setups.",
+      skills: ["AnyKernel3 Scripting", "TWRP & OrangeFox", "Fastboot & EDL", "Console RAMoops", "Qualcomm SM8150 Spec"]
     }
   ],
   lastUpdated: new Date().toISOString()
